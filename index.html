@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Seru Relasi Matematika - Kelas 8</title>
+<style>
+  :root{
+    --c1:#6a5acd; --c2:#ff6ec7; --c3:#42e2f4; --c4:#ffd166;
+    --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+    --ink:#1f2937; --paper:#ffffff; --soft:#f5f3ff;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(80,40,160,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,'Trebuchet MS',sans-serif;
+    color:var(--ink);
+    background:linear-gradient(135deg,#6a5acd 0%,#9b5cf6 35%,#ff6ec7 75%,#ffd166 100%);
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .app{
+    max-width:920px;
+    margin:0 auto;
+    padding:clamp(12px,3vw,28px);
+  }
+  .screen{display:none;animation:fade .4s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--paper);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:clamp(16px,4vw,30px);
+  }
+
+  /* COVER */
+  #cover .hero{
+    text-align:center;
+    padding:clamp(22px,5vw,40px) 0 8px;
+  }
+  #cover .hero .mascot{font-size:clamp(3rem,12vw,5rem);line-height:1}
+  #cover h1{
+    font-size:clamp(1.5rem,5vw,2.4rem);
+    margin:.2em 0 .1em;
+    background:linear-gradient(90deg,var(--c1),var(--c2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  #cover .sub{color:#6b7280;font-size:clamp(.95rem,3vw,1.1rem);margin:0 0 .6em}
+  #cover .badge{
+    display:inline-block;background:var(--soft);color:var(--c1);
+    padding:6px 14px;border-radius:999px;font-weight:600;font-size:.9rem;margin-bottom:18px;
+  }
+  .id-form{display:grid;gap:14px;max-width:440px;margin:0 auto}
+  .id-form label{font-weight:600;font-size:.95rem;color:#374151}
+  .id-form input{
+    width:100%;padding:14px 16px;border:2px solid #e5e7eb;border-radius:12px;
+    font-size:1rem;transition:.2s;
+  }
+  .id-form input:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 4px rgba(106,90,205,.15)}
+
+  .btn{
+    border:none;cursor:pointer;font-weight:700;font-size:1rem;
+    padding:14px 22px;border-radius:12px;transition:transform .12s,box-shadow .2s,background .2s;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;box-shadow:0 6px 16px rgba(255,110,199,.35)}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:#eef2ff;color:var(--c1)}
+  .btn-ghost:hover{background:#e0e7ff}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}
+
+  .rules{
+    margin-top:18px;background:var(--soft);border-radius:12px;padding:14px 18px;
+    font-size:.92rem;color:#4b5563;
+  }
+  .rules b{color:var(--c1)}
+
+  /* QUIZ HEADER */
+  .quiz-top{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;
+    background:#fff;border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .student-tag{font-weight:600;font-size:.92rem;color:#374151}
+  .student-tag span{color:var(--c1)}
+  .score-pill{
+    background:linear-gradient(90deg,var(--c4),#ffb84d);color:#7a4a00;
+    font-weight:800;padding:8px 14px;border-radius:999px;font-size:.95rem;white-space:nowrap;
+  }
+  .progress-wrap{background:#ede9fe;border-radius:999px;height:14px;overflow:hidden;margin-bottom:14px}
+  .progress-bar{
+    height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c3),var(--c2));
+    transition:width .4s ease;border-radius:999px;
+  }
+  .q-num{font-size:.85rem;color:#6b7280;font-weight:600;margin-bottom:4px}
+
+  .q-text{font-size:clamp(1.05rem,3.2vw,1.25rem);font-weight:700;color:#111827;margin:0 0 6px}
+  .q-hint{font-size:.9rem;color:#6b7280;margin:0 0 16px}
+  .q-hint b{color:var(--c1)}
+
+  .answer-area{margin:10px 0 6px}
+
+  /* Arrow diagram */
+  .arrow-box{
+    position:relative;display:flex;justify-content:space-between;gap:10px;
+    background:var(--soft);border-radius:14px;padding:clamp(10px,3vw,22px);min-height:260px;
+  }
+  .arrow-col{display:flex;flex-direction:column;gap:12px;align-items:center;flex:0 0 auto;z-index:2}
+  .arrow-col h4{margin:0 0 4px;font-size:.9rem;color:var(--c1)}
+  .node{
+    width:clamp(48px,12vw,64px);height:clamp(48px,12vw,64px);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:clamp(1rem,3.5vw,1.25rem);cursor:pointer;
+    background:#fff;border:3px solid var(--c1);color:var(--c1);user-select:none;
+    transition:transform .12s,background .15s,box-shadow .15s;
+  }
+  .node:hover{transform:scale(1.06)}
+  .node.sel{background:var(--c2);border-color:var(--c2);color:#fff;box-shadow:0 0 0 6px rgba(255,110,199,.25)}
+  .node.matched{background:#dcfce7;border-color:var(--ok);color:#15803d}
+  .arrow-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .arrow-svg line{pointer-events:stroke;cursor:pointer}
+  .arrow-svg line:hover{stroke:var(--bad)}
+  .arrow-help{font-size:.82rem;color:#6b7280;text-align:center;margin-top:8px}
+
+  /* Checkbox grid */
+  .check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .check-item{
+    background:var(--soft);border:2px solid #ddd6fe;border-radius:12px;padding:12px 14px;
+    display:flex;align-items:center;gap:10px;cursor:pointer;transition:.15s;
+  }
+  .check-item:hover{border-color:var(--c1)}
+  .check-item input{width:18px;height:18px;accent-color:var(--c1)}
+  .check-item.checked{background:#ede9fe;border-color:var(--c1)}
+  .check-item span{font-weight:600}
+
+  .pairs-list{display:flex;flex-wrap:wrap;gap:8px}
+  .pair-chip{
+    background:#fff;border:2px solid #e5e7eb;border-radius:10px;padding:8px 12px;
+    font-weight:600;font-size:.95rem;cursor:pointer;transition:.15s;
+  }
+  .pair-chip:hover{border-color:var(--c1)}
+  .pair-chip.sel{background:var(--c1);color:#fff;border-color:var(--c1)}
+
+  /* Text input */
+  .text-in{
+    width:100%;max-width:420px;padding:14px 16px;border:2px solid #e5e7eb;border-radius:12px;
+    font-size:1.05rem;font-family:inherit;
+  }
+  .text-in:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 4px rgba(106,90,205,.15)}
+
+  /* Radio choices */
+  .choices{display:grid;gap:10px;max-width:520px}
+  .choice{
+    background:var(--soft);border:2px solid #ddd6fe;border-radius:12px;padding:14px 16px;
+    cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px;
+  }
+  .choice:hover{border-color:var(--c1)}
+  .choice input{width:20px;height:20px;accent-color:var(--c1)}
+  .choice.sel{background:#ede9fe;border-color:var(--c1)}
+  .choice span{font-weight:600}
+
+  /* Cartesian grid */
+  .grid-wrap{overflow-x:auto;padding:6px 0}
+  table.cartes{
+    border-collapse:separate;border-spacing:0;margin:0 auto;
+    background:#fff;border-radius:10px;min-width:280px;
+  }
+  table.cartes td,table.cartes th{
+    width:clamp(38px,9vw,52px);height:clamp(38px,9vw,52px);
+    text-align:center;border:1px solid #e5e7eb;
+  }
+  table.cartes th{background:var(--soft);color:var(--c1);font-weight:800}
+  table.cartes td.cell{cursor:pointer;transition:background .12s;background:#fff}
+  table.cartes td.cell:hover{background:#ede9fe}
+  table.cartes td.cell.on{background:radial-gradient(circle,var(--c2) 60%,#ff9ec7 100%);color:#fff;font-weight:800}
+  table.cartes td.corner{background:#fff}
+  .grid-cap{font-size:.85rem;color:#6b7280;text-align:center;margin-top:6px}
+
+  /* Number input */
+  .num-in{
+    width:120px;padding:14px;border:2px solid #e5e7eb;border-radius:12px;
+    font-size:1.4rem;text-align:center;font-weight:700;
+  }
+  .num-in:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 4px rgba(106,90,205,.15)}
+
+  /* Story builder */
+  .story-builder{display:grid;gap:12px}
+  .story-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .story-row .lbl{font-weight:600;font-size:.9rem;min-width:70px}
+  .story-row input.typein{
+    flex:1;min-width:140px;padding:10px 12px;border:2px solid #e5e7eb;border-radius:10px;font-size:.95rem;
+  }
+  .story-row select{
+    padding:10px 12px;border:2px solid #e5e7eb;border-radius:10px;font-size:.95rem;background:#fff;
+  }
+  .story-row input:focus,.story-row select:focus{outline:none;border-color:var(--c1)}
+
+  /* Yes/No + explain */
+  .yn{display:flex;gap:12px;margin-bottom:12px}
+  .yn .choice{flex:1;justify-content:center}
+
+  /* Compare relations */
+  .compare-block{margin-bottom:14px}
+  .compare-block h4{margin:0 0 8px;color:var(--c1);font-size:1rem}
+  .pairs-mini{display:flex;flex-wrap:wrap;gap:6px}
+  .pair-mini{
+    background:#fff;border:2px solid #e5e7eb;border-radius:8px;padding:6px 10px;
+    font-weight:600;font-size:.88rem;cursor:pointer;transition:.12s;
+  }
+  .pair-mini:hover{border-color:var(--c1)}
+  .pair-mini.sel{background:var(--c1);color:#fff;border-color:var(--c1)}
+
+  /* Feedback */
+  .feedback{
+    margin-top:14px;border-radius:12px;padding:14px 16px;font-weight:600;
+    display:none;animation:pop .25s ease;
+  }
+  .feedback.show{display:block}
+  .feedback.ok{background:#dcfce7;border:2px solid #bbf7d0;color:#15803d}
+  .feedback.bad{background:#fee2e2;border:2px solid #fecaca;color:#b91c1c}
+  .feedback.info{background:#fef9c3;border:2px solid #fde68a;color:#854d0e}
+  .feedback .emoji{font-size:1.4rem;margin-right:6px}
+  @keyframes pop{from{transform:scale(.96)}to{transform:scale(1)}}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* Nav */
+  .nav{display:flex;gap:10px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+  .nav .btn{flex:1;min-width:160px}
+
+  /* Results */
+  #results .hero{text-align:center;padding:10px 0}
+  #results .hero .mascot{font-size:clamp(3rem,11vw,4.5rem)}
+  #results h1{margin:.1em 0;color:var(--c1)}
+  .final-score{
+    font-size:clamp(2.2rem,8vw,3.5rem);font-weight:900;
+    background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .final-meta{color:#6b7280;margin-bottom:18px}
+  .recap{margin-top:8px;text-align:left}
+  .recap-item{
+    display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;margin-bottom:8px;
+    background:var(--soft);font-size:.92rem;
+  }
+  .recap-item .ic{font-size:1.2rem}
+  .recap-item.ok{border-left:5px solid var(--ok)}
+  .recap-item.partial{border-left:5px solid var(--warn)}
+  .recap-item.zero{border-left:5px solid var(--bad)}
+
+  /* confetti */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
+
+  .small-note{font-size:.82rem;color:#6b7280;margin-top:6px;text-align:center}
+
+  @media (max-width:520px){
+    .nav .btn{min-width:0;font-size:.92rem}
+    .arrow-col h4{font-size:.82rem}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ====================== COVER ====================== -->
+  <section id="cover" class="screen active">
+    <div class="card">
+      <div class="hero">
+        <div class="mascot">🎯🧮✨</div>
+        <h1>Kuis Seru Relasi Matematika</h1>
+        <p class="sub">Petualangan Diagram Panah &amp; Cartesius untuk Kelas 8</p>
+        <span class="badge">10 Soal • Variasi Seru • Nilai 100</span>
+      </div>
+
+      <form class="id-form" id="idForm" onsubmit="return false">
+        <div>
+          <label for="sName">Nama Lengkap</label>
+          <input id="sName" type="text" placeholder="Tuliskan namamu di sini" autocomplete="off">
+        </div>
+        <div>
+          <label for="sClass">Kelas</label>
+          <input id="sClass" type="text" placeholder="Contoh: 8A / VIII-A" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" id="startBtn" type="button">🚀 Mulai Kuis</button>
+      </form>
+
+      <div class="rules">
+        <b>Aturan main:</b> Kerjakan soal secara berurutan. Jawab lalu tekan <b>Periksa Jawaban</b>.
+        Jika salah, kamu boleh <b>mengulang 1 kali</b> (setiap pengulangan <b>−2 poin</b>).
+        Kamu <b>tidak bisa lanjut</b> ke soal berikutnya sebelum soal ini selesai.
+        Setiap soal bernilai maks <b>10 poin</b>; total <b>100 poin</b>. Semangat! 💪
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== QUIZ ====================== -->
+  <section id="quiz" class="screen">
+    <div class="quiz-top">
+      <div class="student-tag">🙋 <span id="tagName">-</span> • Kelas <span id="tagClass">-</span></div>
+      <div class="score-pill" id="scorePill">Skor: 0</div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progBar"></div></div>
+
+    <div class="card">
+      <div class="q-num" id="qNum">Soal 1 dari 10</div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-hint" id="qHint"></div>
+      <div class="answer-area" id="answerArea"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav">
+        <button class="btn btn-primary" id="submitBtn">✅ Periksa Jawaban</button>
+        <button class="btn btn-ghost" id="nextBtn" disabled>Soal Berikutnya →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== RESULTS ====================== -->
+  <section id="results" class="screen">
+    <div class="card">
+      <div class="hero">
+        <div class="mascot">🏆🎉</div>
+        <h1>Kuis Selesai!</h1>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="final-meta" id="finalMeta"></div>
+        <button class="btn btn-primary" id="restartBtn">🔁 Kerjakan Lagi</button>
+      </div>
+      <div class="recap" id="recap"></div>
+    </div>
+  </section>
+
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =========================================================
+   DATA SOAL
+   - type: arrow | checkPairs | text | grid | choice | number | story | yn | compare
+   - answer: format sesuai tipe
+   - ok/wrong: penguatan spesifik per soal
+   ========================================================= */
+const QUESTIONS = [
+  {
+    id:1, type:'arrow',
+    text:"Sajikan relasi 'dua lebihnya dari' dari himpunan P = {3, 4, 5} ke Q = {1, 2, 3} dalam diagram panah.",
+    hint:"'<b>dua lebihnya dari</b>' berarti elemen di P sama dengan elemen di Q ditambah 2. Klik elemen di P, lalu klik elemen di Q untuk membuat panah. Klik panah untuk menghapusnya.",
+    data:{leftLabel:'P',left:[3,4,5],rightLabel:'Q',right:[1,2,3]},
+    answer:[[3,1],[4,2],[5,3]],
+    ok:"Hebat! Panah yang benar: 3→1, 4→2, 5→3. Setiap anggota P memang dua lebihnya dari anggota Q. 🎯",
+    wrong:"Ingat: 'dua lebihnya dari' → anggota P = anggota Q + 2. Contoh: 3 = 1 + 2, jadi 3→1."
+  },
+  {
+    id:2, type:'checkPairs',
+    text:"Tentukan himpunan pasangan berurutan dari relasi 'faktor dari' antara A = {2, 3} dan B = {4, 6}. Centang pasangan yang benar.",
+    hint:"'faktor dari' → anggota A membagi habis anggota B.",
+    data:{pairs:[[2,4],[2,6],[3,4],[3,6]]},
+    answer:[[2,4],[2,6],[3,6]],
+    ok:"Tepat! 2 faktor dari 4 dan 6; 3 hanya faktor dari 6 (karena 4÷3 tidak bulat). Pasangan: (2,4), (2,6), (3,6). ⭐",
+    wrong:"Cek pembagian: 4÷2=2 (✓), 6÷2=3 (✓), 4÷3 tidak bulat (✗), 6÷3=2 (✓)."
+  },
+  {
+    id:3, type:'text',
+    text:"Diketahui relasi {(1,a), (2,b), (3,a)}. Sebutkan domain dari relasi tersebut.",
+    hint:"Domain = himpunan semua unsur pertama dari pasangan berurutan. Tulis dalam kurung kurawal, contoh: {1, 2, 3}",
+    answer:{mode:'setNumbers', expected:[1,2,3]},
+    ok:"Bagus! Domain = {1, 2, 3}, yaitu semua unsur pertama dari pasangan berurutan. 🌟",
+    wrong:"Domain diambil dari unsur pertama tiap pasangan: (1,a),(2,b),(3,a) → {1, 2, 3}."
+  },
+  {
+    id:4, type:'grid',
+    text:"Gambarlah diagram Cartesius untuk relasi 'warna favorit' jika Ani suka merah dan Budi suka biru. Klik sel untuk menandai titik.",
+    hint:"Baris = nama siswa, kolom = warna. Tandai sel (Ani, Merah) dan (Budi, Biru).",
+    data:{rows:['Ani','Budi'],cols:['Merah','Biru','Hijau','Kuning'],rowLabel:'Siswa',colLabel:'Warna'},
+    answer:[['Ani','Merah'],['Budi','Biru']],
+    ok:"Tepat! Titik (Ani, Merah) dan (Budi, Biru) sudah sesuai. 🎨",
+    wrong:"Ani↔Merah → sel (Ani, Merah). Budi↔Biru → sel (Budi, Biru). Hanya dua titik itu."
+  },
+  {
+    id:5, type:'grid',
+    text:"Jika A = {x | 1 < x < 5, x bilangan bulat} dan B = {y | y = 2x, x ∈ A}, sajikan relasi 'setengah dari' dalam diagram Cartesius.",
+    hint:"A = {2, 3, 4}. 'setengah dari' → anggota A = ½ anggota B, atau B = 2×A. Klik sel pada koordinat (x, y) yang sesuai.",
+    data:{rows:['2','3','4'],cols:['4','6','8'],rowLabel:'x (A)',colLabel:'y (B)'},
+    answer:[['2','4'],['3','6'],['4','8']],
+    ok:"Hebat! Titik (2,4), (3,6), (4,8). Memang y = 2x sehingga x = ½y. 📈",
+    wrong:"Setengah dari artinya y = 2x. Untuk x=2→y=4, x=3→y=6, x=4→y=8."
+  },
+  {
+    id:6, type:'choiceText',
+    text:"Diberikan relasi {(2,4), (3,9), (4,16), (5,25)}. Identifikasi aturan relasi yang paling tepat dan tentukan rangenya.",
+    hint:"Bagian 1: pilih aturan. Bagian 2: tulis range (semua nilai y) dalam kurung kurawal, contoh: {4, 9, 16, 25}",
+    data:{choices:[
+      {v:'x2',label:'y = x² (kuadrat dari x)'},
+      {v:'2x',label:'y = 2x (dua kali x)'},
+      {v:'x+2',label:'y = x + 2'},
+      {v:'x2+1',label:'y = x² + 1'}
+    ]},
+    answer:{choice:'x2', text:{mode:'setNumbers', expected:[4,9,16,25]}},
+    ok:"Tepat sekali! Aturan y = x² (2²=4, 3²=9, 4²=16, 5²=25); range = {4, 9, 16, 25}. 🏆",
+    wrong:"2²=4, 3²=9, 4²=16, 5²=25 → aturan y = x². Range = semua nilai y = {4, 9, 16, 25}."
+  },
+  {
+    id:7, type:'number',
+    text:"Sebuah relasi menghubungkan himpunan bilangan prima kurang dari 10 ke himpunan kuadrat sempurna kurang dari 20. Jika aturannya 'lebih kecil dari', berapa banyak anggota himpunan pasangan berurutannya?",
+    hint:"Prima < 10 = {2, 3, 5, 7}. Kuadrat sempurna < 20 = {1, 4, 9, 16}. Hitung pasangan (p, k) dengan p < k.",
+    answer:10,
+    ok:"Jenius! Ada 10 pasangan. 2→{4,9,16}; 3→{4,9,16}; 5→{9,16}; 7→{9,16}. Total 3+3+2+2=10. 🎊",
+    wrong:"Hitung tiap prima: 2<(4,9,16)=3, 3<(4,9,16)=3, 5<(9,16)=2, 7<(9,16)=2. Total = 10."
+  },
+  {
+    id:8, type:'story',
+    text:"Buatlah soal cerita tentang relasi di sekolah yang melibatkan 5 orang siswa dan 3 jenis hobi, lalu sajikan dalam bentuk diagram panah. Isi data di bawah, maka diagram akan otomatis terbentuk!",
+    hint:"Tulis 5 nama siswa berbeda, lalu pilih 1 hobi untuk masing-masing dari 3 pilihan (Membaca/Olahraga/Musik). Pastikan semua terisi.",
+    data:{hobbies:['Membaca','Olahraga','Musik']},
+    ok:"Karya yang bagus! Cerita dan diagram panahmu sudah lengkap dengan 5 siswa & 3 hobi. ✨",
+    wrong:"Pastikan: 5 nama terisi semua DAN setiap siswa punya 1 hobi dari 3 pilihan."
+  },
+  {
+    id:9, type:'yn',
+    text:"Mungkinkah suatu relasi tidak memiliki range? Jelaskan alasanmu.",
+    hint:"Pilih Ya/Tidak, lalu tulis alasan singkat. Kata kunci yang diharapkan: 'kosong' / 'tidak ada pasangan'.",
+    answer:{yn:'ya', keywords:['kosong','tidak ada','empty','tidak punya','tanpa pasangan','tidak mempunyai']},
+    ok:"Tepat! Relasi kosong (tanpa pasangan berurutan) memiliki range himpunan kosong ∅. 💡",
+    wrong:"Jawaban: Ya. Bila relasi tidak punya pasangan berurutan (relasi kosong), rangenya juga kosong."
+  },
+  {
+    id:10, type:'compare',
+    text:"Analisis perbedaan antara relasi 'kurang dari' dan 'kurang satu dari' pada himpunan {1, 2, 3} ke {2, 3, 4}. Pilih pasangan berurutan yang termasuk tiap relasi.",
+    hint:"'kurang dari' → a < b. 'kurang satu dari' → b = a + 1. Pasangan dibuat dari {1,2,3} × {2,3,4}.",
+    data:{pairs:[[1,2],[1,3],[1,4],[2,2],[2,3],[2,4],[3,2],[3,3],[3,4]]},
+    answer:{less:[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]], oneLess:[[1,2],[2,3],[3,4]]},
+    ok:"Analisis tepat! 'Kurang dari' → 6 pasangan; 'Kurang satu dari' → 3 pasangan (bagian dari 'kurang dari'). 🔍",
+    wrong:"'Kurang dari' = semua a<b: (1,2),(1,3),(1,4),(2,3),(2,4),(3,4). 'Kurang satu dari' = b=a+1: (1,2),(2,3),(3,4)."
+  }
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const STATE = {
+  name:'', cls:'',
+  idx:0, score:0,
+  attempts:0,            // jumlah percobaan pada soal aktif
+  locked:false,          // soal sudah selesai (benar / kehabisan percobaan)
+  earned:0,              // poin yang diperoleh di soal aktif
+  recap:[]               // {id, status:'ok'|'partial'|'zero', earned, attempts}
+};
+
+/* working input untuk soal aktif */
+let WORK = null;
+
+/* =========================================================
+   NAVIGASI LAYAR
+   ========================================================= */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* =========================================================
+   MULAI KUIS
+   ========================================================= */
+document.getElementById('startBtn').onclick = ()=>{
+  const name = document.getElementById('sName').value.trim();
+  const cls  = document.getElementById('sClass').value.trim();
+  if(!name){ alert('Yuk isi nama dulu 😊'); return; }
+  if(!cls){  alert('Yuk isi kelas dulu 😊'); return; }
+  STATE.name = name; STATE.cls = cls;
+  document.getElementById('tagName').textContent = name;
+  document.getElementById('tagClass').textContent = cls;
+  STATE.idx=0; STATE.score=0; STATE.recap=[];
+  updateScore(); updateProgress();
+  show('quiz');
+  renderQuestion();
+};
+
+/* =========================================================
+   RENDER SOAL
+   ========================================================= */
+function renderQuestion(){
+  const q = QUESTIONS[STATE.idx];
+  STATE.attempts=0; STATE.locked=false; STATE.earned=0; WORK=null;
+  document.getElementById('qNum').textContent = `Soal ${STATE.idx+1} dari ${QUESTIONS.length}`;
+  document.getElementById('qText').innerHTML = q.text;
+  document.getElementById('qHint').innerHTML = q.hint;
+  const fb = document.getElementById('feedback');
+  fb.className='feedback'; fb.innerHTML='';
+  const submitBtn = document.getElementById('submitBtn');
+  submitBtn.disabled=false; submitBtn.textContent='✅ Periksa Jawaban';
+  submitBtn.style.display='';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = (STATE.idx===QUESTIONS.length-1)?'Lihat Hasil 🏁':'Soal Berikutnya →';
+  updateProgress();
+
+  const area = document.getElementById('answerArea');
+  area.innerHTML='';
+  switch(q.type){
+    case 'arrow':       WORK=renderArrow(area,q); break;
+    case 'checkPairs':  WORK=renderCheckPairs(area,q); break;
+    case 'text':        WORK=renderText(area,q); break;
+    case 'grid':        WORK=renderGrid(area,q); break;
+    case 'choiceText':  WORK=renderChoiceText(area,q); break;
+    case 'number':      WORK=renderNumber(area,q); break;
+    case 'story':       WORK=renderStory(area,q); break;
+    case 'yn':          WORK=renderYN(area,q); break;
+    case 'compare':     WORK=renderCompare(area,q); break;
+  }
+}
+
+function updateScore(){
+  document.getElementById('scorePill').textContent = `Skor: ${STATE.score}`;
+}
+function updateProgress(){
+  const p = (STATE.idx)/(QUESTIONS.length);
+  document.getElementById('progBar').style.width = (p*100)+'%';
+}
+
+/* =========================================================
+   TIPE 1: ARROW DIAGRAM
+   ========================================================= */
+function renderArrow(area,q){
+  const d=q.data;
+  const state={selLeft:null, pairs:[], locked:false};
+  const box=document.createElement('div'); box.className='arrow-box';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','arrow-svg');
+  // marker arrow
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  defs.innerHTML='<marker id="arrh" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#6a5acd"/></marker>';
+  svg.appendChild(defs);
+  box.appendChild(svg);
+
+  const leftCol=document.createElement('div'); leftCol.className='arrow-col';
+  const rightCol=document.createElement('div'); rightCol.className='arrow-col';
+  const lh=document.createElement('h4'); lh.textContent=d.leftLabel; leftCol.appendChild(lh);
+  const rh=document.createElement('h4'); rh.textContent=d.rightLabel; rightCol.appendChild(rh);
+
+  const leftBtns={}, rightBtns={};
+  d.left.forEach(v=>{
+    const b=document.createElement('div'); b.className='node'; b.textContent=v;
+    b.onclick=()=>{
+      if(state.locked) return;
+      if(state.selLeft===v){ state.selLeft=null; b.classList.remove('sel'); return; }
+      Object.values(leftBtns).forEach(x=>x.classList.remove('sel'));
+      state.selLeft=v; b.classList.add('sel');
+    };
+    leftBtns[v]=b; leftCol.appendChild(b);
+  });
+  d.right.forEach(v=>{
+    const b=document.createElement('div'); b.className='node'; b.textContent=v;
+    b.onclick=()=>{
+      if(state.locked||state.selLeft===null) return;
+      const pair=[state.selLeft,v];
+      const exists=state.pairs.some(p=>p[0]===pair[0]&&p[1]===pair[1]);
+      if(!exists) state.pairs.push(pair);
+      leftBtns[state.selLeft].classList.remove('sel');
+      state.selLeft=null; drawArrows();
+    };
+    rightBtns[v]=b; rightCol.appendChild(b);
+  });
+
+  box.appendChild(leftCol); box.appendChild(rightCol);
+  const help=document.createElement('div'); help.className='arrow-help';
+  help.textContent='Klik anggota P lalu anggota Q untuk membuat panah. Klik panah untuk menghapus.';
+  area.appendChild(box); area.appendChild(help);
+
+  function drawArrows(){
+    while(svg.lastChild && svg.lastChild.tagName!=='defs') svg.removeChild(svg.lastChild);
+    // keep defs
+    state.pairs.forEach(pair=>{
+      const lb=leftBtns[pair[0]], rb=rightBtns[pair[1]];
+      const boxRect=box.getBoundingClientRect();
+      const lr=lb.getBoundingClientRect(), rr=rb.getBoundingClientRect();
+      const x1=lr.right-boxRect.left, y1=lr.top+lr.height/2-boxRect.top;
+      const x2=rr.left-boxRect.left,  y2=rr.top+rr.height/2-boxRect.top;
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+      line.setAttribute('x2',x2-6); line.setAttribute('y2',y2);
+      line.setAttribute('stroke','#6a5acd'); line.setAttribute('stroke-width','3');
+      line.setAttribute('marker-end','url(#arrh)');
+      line.onclick=()=>{
+        if(state.locked) return;
+        state.pairs=state.pairs.filter(p=>!(p[0]===pair[0]&&p[1]===pair[1]));
+        drawArrows();
+      };
+      svg.appendChild(line);
+    });
+  }
+
+  // redraw on resize
+  window.addEventListener('resize',drawArrows);
+  setTimeout(drawArrows,50);
+
+  return {
+    getAnswer:()=>state.pairs.slice(),
+    lock(){state.locked=true; drawArrows();
+      // tandai node yang benar-bertemu (visualisasi)
+    },
+    drawArrows
+  };
+}
+
+/* =========================================================
+   TIPE 2: CHECKBOX PASANGAN
+   ========================================================= */
+function renderCheckPairs(area,q){
+  const state={checked:new Set(), locked:false};
+  const grid=document.createElement('div'); grid.className='check-grid';
+  q.data.pairs.forEach(p=>{
+    const key=p.join(',');
+    const item=document.createElement('label'); item.className='check-item';
+    const cb=document.createElement('input'); cb.type='checkbox';
+    const span=document.createElement('span'); span.textContent=`(${p[0]}, ${p[1]})`;
+    item.appendChild(cb); item.appendChild(span);
+    cb.onchange=()=>{
+      if(state.locked){ cb.checked=!cb.checked; return; }
+      if(cb.checked){ state.checked.add(key); item.classList.add('checked'); }
+      else { state.checked.delete(key); item.classList.remove('checked'); }
+    };
+    grid.appendChild(item);
+  });
+  area.appendChild(grid);
+  return {
+    getAnswer:()=>[...state.checked].map(s=>s.split(',').map(Number)),
+    lock(){state.locked=true; grid.querySelectorAll('input').forEach(c=>c.disabled=true);}
+  };
+}
+
+/* =========================================================
+   TIPE 3: TEXT INPUT (set angka)
+   ========================================================= */
+function renderText(area,q){
+  const inp=document.createElement('input');
+  inp.type='text'; inp.className='text-in'; inp.placeholder='Contoh: {1, 2, 3}';
+  area.appendChild(inp);
+  return {
+    getAnswer:()=>inp.value,
+    lock(){inp.disabled=true;}
+  };
+}
+
+/* =========================================================
+   TIPE 4/5: GRID CARTESIUS (klik sel)
+   ========================================================= */
+function renderGrid(area,q){
+  const d=q.data;
+  const state={marked:new Set(), locked:false};
+  const wrap=document.createElement('div'); wrap.className='grid-wrap';
+  const tbl=document.createElement('table'); tbl.className='cartes';
+  // header row
+  const thead=document.createElement('tr');
+  const corner=document.createElement('th'); corner.className='corner';
+  corner.innerHTML=`<small>${d.rowLabel}\\${d.colLabel}</small>`;
+  thead.appendChild(corner);
+  d.cols.forEach(c=>{const th=document.createElement('th'); th.textContent=c; thead.appendChild(th);});
+  tbl.appendChild(thead);
+  d.rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    const rh=document.createElement('th'); rh.textContent=r; tr.appendChild(rh);
+    d.cols.forEach(c=>{
+      const td=document.createElement('td'); td.className='cell';
+      td.dataset.key=`${r}|${c}`;
+      td.onclick=()=>{
+        if(state.locked) return;
+        if(state.marked.has(td.dataset.key)){ state.marked.delete(td.dataset.key); td.classList.remove('on'); }
+        else { state.marked.add(td.dataset.key); td.classList.add('on'); }
+      };
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+  wrap.appendChild(tbl);
+  area.appendChild(wrap);
+  const cap=document.createElement('div'); cap.className='grid-cap';
+  cap.textContent='Klik sel untuk menandai/membatalkan titik. Baris = sumbu X, kolom = sumbu Y.';
+  area.appendChild(cap);
+  return {
+    getAnswer:()=>[...state.marked].map(s=>s.split('|')),
+    lock(){state.locked=true;}
+  };
+}
+
+/* =========================================================
+   TIPE 6: PILIHAN GANDA + TEXT
+   ========================================================= */
+function renderChoiceText(area,q){
+  const state={choice:null, locked:false};
+  const choicesWrap=document.createElement('div'); choicesWrap.className='choices';
+  const inputs={};
+  q.data.choices.forEach(c=>{
+    const lab=document.createElement('label'); lab.className='choice';
+    const inp=document.createElement('input'); inp.type='radio'; inp.name='rule'; inp.value=c.v;
+    const span=document.createElement('span'); span.textContent=c.label;
+    lab.appendChild(inp); lab.appendChild(span);
+    inp.onchange=()=>{ if(state.locked) return; state.choice=c.v;
+      choicesWrap.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));
+      lab.classList.add('sel');
+    };
+    inputs[c.v]=lab; choicesWrap.appendChild(lab);
+  });
+  const lbl2=document.createElement('div'); lbl2.style.fontWeight='600'; lbl2.style.marginTop='14px';
+  lbl2.textContent='Range (himpunan nilai y):';
+  const inp=document.createElement('input'); inp.type='text'; inp.className='text-in';
+  inp.placeholder='Contoh: {4, 9, 16, 25}';
+  area.appendChild(choicesWrap); area.appendChild(lbl2); area.appendChild(inp);
+  return {
+    getAnswer:()=>({choice:state.choice, text:inp.value}),
+    lock(){state.locked=true;
+      choicesWrap.querySelectorAll('input').forEach(i=>i.disabled=true);
+      inp.disabled=true;
+    }
+  };
+}
+
+/* =========================================================
+   TIPE 7: NUMBER INPUT
+   ========================================================= */
+function renderNumber(area,q){
+  const inp=document.createElement('input'); inp.type='number'; inp.className='num-in';
+  inp.min='0'; inp.placeholder='?';
+  area.appendChild(inp);
+  return {
+    getAnswer:()=>inp.value,
+    lock(){inp.disabled=true;}
+  };
+}
+
+/* =========================================================
+   TIPE 8: STORY BUILDER
+   ========================================================= */
+function renderStory(area,q){
+  const state={names:[], hobbies:[], locked:false};
+  const wrap=document.createElement('div'); wrap.className='story-builder';
+  const intro=document.createElement('p');
+  intro.style.fontSize='.92rem'; intro.style.color='#4b5563'; intro.style.margin='0 0 6px';
+  intro.innerHTML='3 Hobi: <b>Membaca, Olahraga, Musik</b>. Isi 5 baris siswa di bawah.';
+  wrap.appendChild(intro);
+  for(let i=0;i<5;i++){
+    const row=document.createElement('div'); row.className='story-row';
+    const lbl=document.createElement('div'); lbl.className='lbl'; lbl.textContent=`Siswa ${i+1}`;
+    const nameInp=document.createElement('input'); nameInp.type='text'; nameInp.className='typein';
+    nameInp.placeholder='Nama siswa';
+    const sel=document.createElement('select');
+    const def=document.createElement('option'); def.value=''; def.textContent='— pilih hobi —'; sel.appendChild(def);
+    q.data.hobbies.forEach(h=>{const o=document.createElement('option'); o.value=h; o.textContent=h; sel.appendChild(o);});
+    row.appendChild(lbl); row.appendChild(nameInp); row.appendChild(sel);
+    wrap.appendChild(row);
+    state.names.push(nameInp); state.hobbies.push(sel);
+  }
+  area.appendChild(wrap);
+
+  // preview area untuk diagram panah
+  const previewTitle=document.createElement('div');
+  previewTitle.style.fontWeight='700'; previewTitle.style.marginTop='14px';
+  previewTitle.textContent='Diagram panah dari ceritamu:';
+  const previewBox=document.createElement('div'); previewBox.className='arrow-box';
+  previewBox.style.minHeight='220px';
+  area.appendChild(previewTitle); area.appendChild(previewBox);
+
+  function refreshPreview(){
+    previewBox.innerHTML='';
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','arrow-svg');
+    const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+    defs.innerHTML='<marker id="arrh2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#42e2f4"/></marker>';
+    svg.appendChild(defs);
+    previewBox.appendChild(svg);
+    const lc=document.createElement('div'); lc.className='arrow-col';
+    const lh=document.createElement('h4'); lh.textContent='Siswa'; lc.appendChild(lh);
+    const rc=document.createElement('div'); rc.className='arrow-col';
+    const rh=document.createElement('h4'); rh.textContent='Hobi'; rc.appendChild(rh);
+    const nameBtns={}, hobbyBtns={};
+    q.data.hobbies.forEach(h=>{
+      const b=document.createElement('div'); b.className='node'; b.textContent=h; b.style.borderColor='var(--c3)'; b.style.color='var(--c3)';
+      hobbyBtns[h]=b; rc.appendChild(b);
+    });
+    state.names.forEach((ni,idx)=>{
+      const nm=ni.value.trim(); const hb=state.hobbies[idx].value;
+      if(!nm) return;
+      const b=document.createElement('div'); b.className='node'; b.textContent=nm.length>6?nm.slice(0,6)+'…':nm;
+      b.title=nm; b.style.width='clamp(56px,14vw,76px)'; b.style.fontSize='.85rem';
+      nameBtns[idx]=b; lc.appendChild(b);
+    });
+    previewBox.appendChild(lc); previewBox.appendChild(rc);
+    setTimeout(()=>{
+      while(svg.lastChild && svg.lastChild.tagName!=='defs') svg.removeChild(svg.lastChild);
+      state.names.forEach((ni,idx)=>{
+        const nm=ni.value.trim(); const hb=state.hobbies[idx].value;
+        if(!nm||!hb) return;
+        const lb=nameBtns[idx]; const rb=hobbyBtns[hb]; if(!lb||!rb) return;
+        const br=previewBox.getBoundingClientRect();
+        const lr=lb.getBoundingClientRect(), rr=rb.getBoundingClientRect();
+        const x1=lr.right-br.left, y1=lr.top+lr.height/2-br.top;
+        const x2=rr.left-br.left, y2=rr.top+rr.height/2-br.top;
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+        line.setAttribute('x2',x2-6); line.setAttribute('y2',y2);
+        line.setAttribute('stroke','#42e2f4'); line.setAttribute('stroke-width','3');
+        line.setAttribute('marker-end','url(#arrh2)');
+        svg.appendChild(line);
+      });
+    },30);
+  }
+  state.names.forEach(n=>n.addEventListener('input',refreshPreview));
+  state.hobbies.forEach(s=>s.addEventListener('change',refreshPreview));
+  refreshPreview();
+
+  return {
+    getAnswer:()=>{
+      const names=state.names.map(n=>n.value.trim());
+      const hobbies=state.hobbies.map(s=>s.value);
+      return {names, hobbies};
+    },
+    lock(){state.locked=true;
+      state.names.forEach(n=>n.disabled=true);
+      state.hobbies.forEach(s=>s.disabled=true);
+    }
+  };
+}
+
+/* =========================================================
+   TIPE 9: YES/NO + EXPLAIN
+   ========================================================= */
+function renderYN(area,q){
+  const state={yn:null, locked:false};
+  const ynWrap=document.createElement('div'); ynWrap.className='yn';
+  const yaLabel=document.createElement('label'); yaLabel.className='choice';
+  const ya=document.createElement('input'); ya.type='radio'; ya.name='yn'; ya.value='ya';
+  const yaSpan=document.createElement('span'); yaSpan.textContent='✅ Ya, mungkin';
+  yaLabel.appendChild(ya); yaLabel.appendChild(yaSpan);
+  const tidakLabel=document.createElement('label'); tidakLabel.className='choice';
+  const tidak=document.createElement('input'); tidak.type='radio'; tidak.name='yn'; tidak.value='tidak';
+  const tidakSpan=document.createElement('span'); tidakSpan.textContent='❌ Tidak mungkin';
+  tidakLabel.appendChild(tidak); tidakLabel.appendChild(tidakSpan);
+  function pick(v,lab){
+    if(state.locked) return; state.yn=v;
+    ynWrap.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));
+    lab.classList.add('sel');
+  }
+  ya.onchange=()=>pick('ya',yaLabel);
+  tidak.onchange=()=>pick('tidak',tidakLabel);
+  ynWrap.appendChild(yaLabel); ynWrap.appendChild(tidakLabel);
+  const lbl=document.createElement('div'); lbl.style.fontWeight='600'; lbl.style.marginTop='8px';
+  lbl.textContent='Alasanmu:';
+  const inp=document.createElement('textarea');
+  inp.className='text-in'; inp.rows='3'; inp.style.maxWidth='100%'; inp.placeholder='Tulis alasan singkat...';
+  area.appendChild(ynWrap); area.appendChild(lbl); area.appendChild(inp);
+  return {
+    getAnswer:()=>({yn:state.yn, text:inp.value}),
+    lock(){state.locked=true;
+      ya.disabled=true; tidak.disabled=true; inp.disabled=true;
+    }
+  };
+}
+
+/* =========================================================
+   TIPE 10: COMPARE (dua kelompok pasangan)
+   ========================================================= */
+function renderCompare(area,q){
+  const state={less:new Set(), oneLess:new Set(), locked:false};
+  function block(title, set){
+    const b=document.createElement('div'); b.className='compare-block';
+    const h=document.createElement('h4'); h.textContent=title; b.appendChild(h);
+    const wrap=document.createElement('div'); wrap.className='pairs-mini';
+    q.data.pairs.forEach(p=>{
+      const key=p.join(',');
+      const chip=document.createElement('div'); chip.className='pair-mini';
+      chip.textContent=`(${p[0]},${p[1]})`;
+      chip.onclick=()=>{
+        if(state.locked) return;
+        if(set.has(key)){ set.delete(key); chip.classList.remove('sel'); }
+        else { set.add(key); chip.classList.add('sel'); }
+      };
+      wrap.appendChild(chip);
+    });
+    b.appendChild(wrap);
+    return b;
+  }
+  area.appendChild(block("A) Relasi 'kurang dari' (a < b) — centang yang benar", state.less));
+  area.appendChild(block("B) Relasi 'kurang satu dari' (b = a + 1) — centang yang benar", state.oneLess));
+  return {
+    getAnswer:()=>({
+      less:[...state.less].map(s=>s.split(',').map(Number)),
+      oneLess:[...state.oneLess].map(s=>s.split(',').map(Number))
+    }),
+    lock(){state.locked=true;}
+  };
+}
+
+/* =========================================================
+   CEK JAWABAN
+   ========================================================= */
+function parseSetNumbers(str){
+  // ambil semua angka dari string, urut unik
+  const nums=(str.match(/-?\d+/g)||[]).map(Number);
+  return [...new Set(nums)].sort((a,b)=>a-b);
+}
+function setsEqual(a,b){
+  if(a.length!==b.length) return false;
+  const A=[...a].sort((x,y)=>(x>y?1:-1)), B=[...b].sort((x,y)=>(x>y?1:-1));
+  return A.every((v,i)=>v===B[i]);
+}
+function pairsEqual(a,b){
+  if(a.length!==b.length) return false;
+  const norm=arr=>arr.map(p=>`${p[0]},${p[1]}`).sort();
+  const A=norm(a),B=norm(b);
+  return A.every((v,i)=>v===B[i]);
+}
+function textContainsKeyword(text,kws){
+  const t=text.toLowerCase();
+  return kws.some(k=>t.includes(k));
+}
+
+function checkAnswer(q, ans){
+  switch(q.type){
+    case 'arrow':
+      return pairsEqual(ans, q.answer.map(p=>[String(p[0]),String(p[1])])) ||
+             pairsEqual(ans.map(p=>[Number(p[0]),Number(p[1])]), q.answer);
+    case 'checkPairs':
+      return pairsEqual(ans, q.answer);
+    case 'text':{
+      const got=parseSetNumbers(ans);
+      return setsEqual(got, q.answer.expected);
+    }
+    case 'grid':
+      // ans = [['Ani','Merah'],...] string pairs
+      return pairsEqual(ans.map(p=>[String(p[0]),String(p[1])]),
+                        q.answer.map(p=>[String(p[0]),String(p[1])]));
+    case 'choiceText':{
+      const ruleOk = ans.choice===q.answer.choice;
+      const textOk = setsEqual(parseSetNumbers(ans.text||''), q.answer.text.expected);
+      return ruleOk && textOk;
+    }
+    case 'number':
+      return Number(ans)===q.answer;
+    case 'story':{
+      // validasi: 5 nama terisi & unik (boleh sama? tetap 5), tiap punya hobi
+      const names=ans.names.filter(n=>n.length>0);
+      const allHobby=ans.hobbies.every(h=>h && h.length>0);
+      const hobbiesUsed=new Set(ans.hobbies.filter(Boolean));
+      return names.length===5 && allHobby && hobbiesUsed.size>=1 && hobbiesUsed.size<=3;
+    }
+    case 'yn':{
+      if(ans.yn!==q.answer.yn) return false;
+      if(!ans.text || ans.text.trim().length<5) return false;
+      return textContainsKeyword(ans.text, q.answer.keywords);
+    }
+    case 'compare':
+      return pairsEqual(ans.less, q.answer.less) && pairsEqual(ans.oneLess, q.answer.oneLess);
+  }
+  return false;
+}
+
+/* =========================================================
+   SUBMIT & FEEDBACK
+   ========================================================= */
+const submitBtn=document.getElementById('submitBtn');
+const nextBtn=document.getElementById('nextBtn');
+const feedback=document.getElementById('feedback');
+
+submitBtn.onclick = ()=>{
+  const q=QUESTIONS[STATE.idx];
+  if(STATE.locked) return;
+  const ans=WORK.getAnswer();
+  const correct=checkAnswer(q,ans);
+  STATE.attempts++;
+
+  if(correct){
+    STATE.earned = (STATE.attempts===1)?10:8; // 10 pertama, 8 jika ulang
+    STATE.score += STATE.earned;
+    STATE.locked=true;
+    WORK.lock();
+    showFeedback('ok', `🎉 ${STATE.attempts===1?'Sempurna di percobaan pertama!':'Bagus, berhasil setelah mengulang!'} (+${STATE.earned} poin) ${q.ok}`);
+    submitBtn.style.display='none';
+    nextBtn.disabled=false;
+    updateScore();
+    bounceCard();
+  } else {
+    // salah
+    if(STATE.attempts===1){
+      // masih boleh ulang 1x
+      showFeedback('bad', `💪 Belum tepat. Kamu punya 1 kesempatan mengulang (−2 poin bila benar). ${q.wrong}`);
+      shakeCard();
+    } else {
+      // kehabisan: tunjukkan jawaban, lanjut
+      STATE.locked=true; STATE.earned=0;
+      WORK.lock();
+      showFeedback('info', `📚 Jawaban benar: ${revealAnswer(q)} (+0 poin) ${q.wrong}`);
+      submitBtn.style.display='none';
+      nextBtn.disabled=false;
+    }
+  }
+};
+
+nextBtn.onclick = ()=>{
+  // simpan recap
+  const q=QUESTIONS[STATE.idx];
+  const status = STATE.earned===10?'ok':(STATE.earned===8?'partial':'zero');
+  STATE.recap.push({id:STATE.idx+1, status, earned:STATE.earned, attempts:STATE.attempts});
+  if(STATE.idx < QUESTIONS.length-1){
+    STATE.idx++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+};
+
+function revealAnswer(q){
+  switch(q.type){
+    case 'arrow': return q.answer.map(p=>`(${p[0]}→${p[1]})`).join(', ');
+    case 'checkPairs': return q.answer.map(p=>`(${p[0]}, ${p[1]})`).join(', ');
+    case 'text': return `{${q.answer.expected.join(', ')}}`;
+    case 'grid': return q.answer.map(p=>`(${p[0]}, ${p[1]})`).join(', ');
+    case 'choiceText': return `aturan y = x² ; range = {${q.answer.text.expected.join(', ')}}`;
+    case 'number': return String(q.answer);
+    case 'story': return '5 nama terisi + tiap siswa punya 1 hobi (dari 3 pilihan)';
+    case 'yn': return 'Ya, relasi kosong tidak punya range (range = ∅)';
+    case 'compare': return `Kurang dari: ${q.answer.less.map(p=>`(${p[0]},${p[1]})`).join(', ')}; Kurang satu dari: ${q.answer.oneLess.map(p=>`(${p[0]},${p[1]})`).join(', ')}`;
+  }
+  return '';
+}
+
+function showFeedback(type,msg){
+  feedback.className='feedback show '+type;
+  feedback.innerHTML = `<span class="emoji">${type==='ok'?'✅':type==='bad'?'🤔':'📌'}</span>${msg}`;
+  feedback.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function shakeCard(){
+  const c=document.querySelector('#quiz .card');
+  c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+}
+function bounceCard(){
+  // efek kecil pada score pill
+  const p=document.getElementById('scorePill');
+  p.style.transition='transform .2s'; p.style.transform='scale(1.25)';
+  setTimeout(()=>p.style.transform='scale(1)',200);
+}
+
+/* =========================================================
+   HASIL AKHIR
+   ========================================================= */
+function showResults(){
+  show('results');
+  document.getElementById('finalScore').textContent = STATE.score;
+  let predikat='', emoji='';
+  if(STATE.score>=90){predikat='Luar Biasa! Kamu jago relasi matematika!';emoji='🌟🏆🌟';}
+  else if(STATE.score>=75){predikat='Bagus sekali! Sedikit lagi sempurna.';emoji='🎉👍';}
+  else if(STATE.score>=60){predikat='Cukup baik. Yuk perdalam lagi materinya.';emoji='💪📚';}
+  else if(STATE.score>=40){predikat='Tetap semangat! Pelajari lagi ya.';emoji='🌱✏️';}
+  else {predikat='Jangan menyerah, coba ulang dan belajar lagi!';emoji='🚀📖';}
+  document.getElementById('finalMeta').innerHTML =
+    `${emoji} <b>${predikat}</b><br> ${STATE.name} — Kelas ${STATE.cls}`;
+  // recap
+  const recap=document.getElementById('recap');
+  recap.innerHTML='<h3 style="margin:6px 0 10px;color:var(--c1)">📋 Rincian Jawaban</h3>';
+  STATE.recap.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='recap-item '+r.status;
+    const ic = r.status==='ok'?'✅':r.status==='partial'?'⚠️':'❌';
+    div.innerHTML=`<div class="ic">${ic}</div><div>Soal ${r.id}: <b>${r.earned} poin</b> (${r.attempts} percobaan)</div>`;
+    recap.appendChild(div);
+  });
+  if(STATE.score>=75) launchConfetti();
+}
+
+document.getElementById('restartBtn').onclick = ()=>{
+  STATE.idx=0; STATE.score=0; STATE.recap=[];
+  updateScore(); updateProgress();
+  show('quiz'); renderQuestion();
+};
+
+/* =========================================================
+   CONFETTI (ringan, canvas)
+   ========================================================= */
+function launchConfetti(){
+  const cv=document.getElementById('confetti');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d');
+  const colors=['#6a5acd','#ff6ec7','#42e2f4','#ffd166','#22c55e'];
+  const parts=[];
+  for(let i=0;i<140;i++){
+    parts.push({
+      x:Math.random()*cv.width, y:-20-Math.random()*cv.height*0.3,
+      r:4+Math.random()*6, c:colors[Math.floor(Math.random()*colors.length)],
+      vx:-2+Math.random()*4, vy:2+Math.random()*4, rot:Math.random()*6.28, vr:-0.2+Math.random()*0.4
+    });
+  }
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      if(p.y>cv.height+20){ p.y=-20; p.x=Math.random()*cv.width; }
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);
+      ctx.restore();
+    });
+    frame++;
+    if(frame<240){ requestAnimationFrame(draw); }
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  draw();
+}
+window.addEventListener('resize',()=>{
+  const cv=document.getElementById('confetti');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+});
+</script>
+</body>
+</html>
